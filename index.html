@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <title>SciVenture</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ================================= -->
+    <!-- BACKGROUND MUSIC                  -->
+    <!-- ================================= -->
+
+    <audio id="bgMusic" loop>
+        <source id="bgMusicSource" src="audio/bgm/background.mp3" type="audio/mpeg">
+    </audio>
+
+
+    <!-- ================================= -->
+    <!-- LOADING SCREEN                    -->
+    <!-- ================================= -->
+
+    <section id="loadingScreen" class="screen active">
+
+        <div class="loading-content">
+
+            <img src="images/logo.png"
+                 class="loading-logo"
+                 alt="SciVenture">
+
+            <h2>Loading...</h2>
+
+            <div class="loading-bar">
+                <div id="loadingProgress"></div>
+            </div>
+
+            <p id="loadingPercent">0%</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- MAIN MENU                         -->
+    <!-- ================================= -->
+
+    <section id="menuScreen" class="screen">
+
+        <div class="menu-content">
+
+            <img src="images/logo.png"
+                 class="menu-logo"
+                 alt="SciVenture">
+
+            <p id="menuPlayerLine" class="menu-player-line">
+                Playing as <span id="menuPlayerName">Explorer</span>
+                <button id="menuChangeNameBtn">✏ change</button>
+            </p>
+
+            <div class="menu-buttons">
+
+                <button id="playBtn" class="menu-play-btn">
+                    ▶ PLAY
+                </button>
+
+                <div class="menu-buttons-columns">
+
+                    <div class="menu-buttons-col">
+
+                        <button id="customizeBtn">
+                            👤 CHARACTERS
+                        </button>
+
+                        <button id="profileBtn">
+                            🧭 PROFILE
+                        </button>
+
+                        <button id="leaderboardBtn">
+                            🏆 LEADERBOARD
+                        </button>
+
+                        <button id="createMapBtn">
+                            🛠 CREATE MAP
+                        </button>
+
+                    </div>
+
+                    <div class="menu-buttons-col">
+
+                        <button id="shopBtn">🛒 SHOP</button>
+
+                        <button id="prizeBtn" class="prizeMenuBtn">
+                            🎒 INVENTORY
+                        </button>
+
+                        <button id="settingsBtn">
+                            ⚙ SETTINGS
+                        </button>
+
+                        <button id="exitBtn">
+                            🚪 EXIT
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- CUSTOMIZE SCREEN                  -->
+    <!-- ================================= -->
+
+    <section id="customizeScreen" class="screen">
+
+        <div class="customize-content">
+
+            <h1>Characters</h1>
+
+            <img src="images/player-game.png"
+                 id="characterPreview"
+                 alt="Explorer">
+
+            <h2 class="section-title">Choose Your Character</h2>
+            <p class="character-hint">
+                Unlock new explorers by completing kingdoms.
+            </p>
+
+            <div class="character-grid" id="characterGrid">
+                <!-- populated by script.js (renderCharacterGrid) -->
+            </div>
+
+            <button class="backBtn" id="customizeBackBtn">
+                ⬅ BACK
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- ================================= -->
+    <!-- PROFILE SCREEN                    -->
+    <!-- ================================= -->
+
+    <section id="profileScreen" class="screen">
+
+        <div class="profile-content">
+
+            <h1>Profile</h1>
+
+            <p id="profilePlayerName" class="profile-name">Explorer</p>
+
+            <p class="profile-score-label">⭐ Total Score</p>
+            <p id="profileScore" class="profile-score">0</p>
+
+            <h2 class="section-title">Active Character</h2>
+
+            <img src="images/player-map.png"
+                 id="profileCharacterImg"
+                 class="profile-character-img"
+                 alt="Explorer">
+
+            <p id="profileCharacterName" class="profile-character-name">Explorer</p>
+
+            <button class="backBtn" id="profileBackBtn">
+                ⬅ BACK
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- ================================= -->
+    <!-- MY MAPS (custom map list)         -->
+    <!-- ================================= -->
+
+    <section id="customMapsScreen" class="screen">
+
+        <div class="cm-content">
+
+            <h1>🛠 My Maps</h1>
+
+            <p class="cm-hint">
+                Build your own location with your own questions, then play it!
+            </p>
+
+            <div id="customMapsList"></div>
+
+            <p id="customMapsEmpty" class="cm-empty" hidden>
+                You haven't made a map yet. Tap the button below to start!
+            </p>
+
+            <button id="customMapNewBtn" class="cm-btn cm-btn-primary">
+                ➕ CREATE NEW MAP
+            </button>
+
+            <button id="customMapsBackBtn" class="cm-btn cm-btn-ghost">
+                ⬅ BACK
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- MAP EDITOR (create / edit a map)  -->
+    <!-- ================================= -->
+
+    <section id="mapEditorScreen" class="screen">
+
+        <div class="cm-content cm-editor">
+
+            <h1 id="mapEditorTitle">🛠 Create Map</h1>
+
+            <label class="cm-label" for="mapNameInput">Map name</label>
+            <input type="text"
+                   id="mapNameInput"
+                   class="cm-input"
+                   maxlength="24"
+                   placeholder="e.g. My Science Island">
+
+            <p class="cm-label">Map look</p>
+            <div id="mapLookPicker" class="cm-look-picker"></div>
+
+            <p class="cm-label">Monsters</p>
+            <div class="cm-toggle-row">
+                <button type="button" id="mapMonstersOnBtn" class="cm-toggle active">👾 With monsters</button>
+                <button type="button" id="mapMonstersOffBtn" class="cm-toggle">🕊 No monsters</button>
+            </div>
+
+            <div class="cm-questions-header">
+                <p class="cm-label">Questions</p>
+                <span id="mapQuestionCounter" class="cm-counter">0/10</span>
+            </div>
+
+            <div id="mapQuestionList"></div>
+
+            <button type="button" id="mapAddQuestionBtn" class="cm-btn cm-btn-secondary">
+                ➕ ADD QUESTION
+            </button>
+
+            <p id="mapEditorError" class="cm-error"></p>
+
+            <div class="cm-row">
+                <button type="button" id="mapEditorSaveBtn" class="cm-btn cm-btn-primary">💾 SAVE MAP</button>
+                <button type="button" id="mapEditorCancelBtn" class="cm-btn cm-btn-ghost">✖ CANCEL</button>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- SHOP SCREEN                       -->
+    <!-- ================================= -->
+
+    <section id="shopScreen" class="screen">
+
+    <div class="shop-container">
+
+        <h1>🛒 SciVenture Shop</h1>
+
+        <p class="shop-coins">
+            🪙 Coins: <span id="shopCoins">0</span>
+        </p>
+
+
+
+        <!-- Golden Shield -->
+
+        <div class="shop-item">
+
+            <div class="item-icon">🛡️</div>
+
+            <div class="item-info">
+
+                <h2>Golden Shield</h2>
+
+                <p>
+                    Protects you from 3 monster hits.
+                </p>
+
+                <p class="price">
+                    🪙 75
+                </p>
+
+            </div>
+
+            <button class="buyBtn" data-item="shield">
+                BUY
+            </button>
+
+        </div>
+
+
+        <!-- Crystal Ball -->
+
+        <div class="shop-item">
+
+            <div class="item-icon">🔮</div>
+
+            <div class="item-info">
+
+                <h2>Crystal Ball</h2>
+
+                <p>
+                    Gives you a hint for a question.
+                </p>
+
+                <p class="price">
+                    🪙 30
+                </p>
+
+            </div>
+
+            <button class="buyBtn" data-item="crystalBall">
+                BUY
+            </button>
+
+        </div>
+
+
+        <!-- Magic Key -->
+
+        <div class="shop-item">
+
+            <div class="item-icon">🔑</div>
+
+            <div class="item-info">
+
+                <h2>Magic Key</h2>
+
+                <p>
+                    Skip one question.
+                </p>
+
+                <p class="price">
+                    🪙 100
+                </p>
+
+            </div>
+
+            <button class="buyBtn" data-item="magicKey">
+                BUY
+            </button>
+
+        </div>
+
+
+        <!-- Health Potion -->
+
+        <div class="shop-item">
+
+            <div class="item-icon">🧪</div>
+
+            <div class="item-info">
+
+                <h2>Health Potion</h2>
+
+                <p>
+                    Restores 1 heart.
+                </p>
+
+                <p class="price">
+                    🪙 10
+                </p>
+
+            </div>
+
+            <button class="buyBtn" data-item="healthPotion">
+                BUY
+            </button>
+
+        </div>
+
+
+        <!-- Mega Heart -->
+
+        <div class="shop-item">
+
+            <div class="item-icon">❤️</div>
+
+            <div class="item-info">
+
+                <h2>Mega Heart</h2>
+
+                <p>
+                    Restores 2 hearts.
+                </p>
+
+                <p class="price">
+                    🪙 15
+                </p>
+
+            </div>
+
+            <button class="buyBtn" data-item="megaHeart">
+                BUY
+            </button>
+
+        </div>
+
+
+        <button id="shopBackBtn" class="back">
+            ⬅ Back
+        </button>
+
+    </div>
+
+    </section>
+
+    <!-- ================================= -->
+    <!-- INVENTORY SCREEN                  -->
+    <!-- ================================= -->
+
+    <section id="inventoryScreen" class="screen">
+
+    <div class="shop-container inventory-container">
+
+        <h1>🎒 Inventory</h1>
+
+        <p class="shop-coins">
+            🪙 Coins: <span id="inventoryCoins">0</span>
+        </p>
+
+        <div id="inventoryItemsList"></div>
+
+        <p id="inventoryEmptyHint" class="inventory-empty-hint" hidden>
+            No items yet — visit the Shop to gear up!
+        </p>
+
+        <div id="inventoryPrizeBox" class="inventory-prize-box" hidden>
+
+            <p class="inventory-prize-label">
+                🏆 Congratulations! You have completed SciVenture
+            </p>
+
+            <button id="inventoryClaimPrizeBtn" class="prizeClaimBtn">
+                🎁 Claim Your Prize
+            </button>
+
+        </div>
+
+        <button id="inventoryBackBtn" class="backBtn">
+            ⬅ Back
+        </button>
+
+    </div>
+
+    </section>
+
+    <!-- ================================= -->
+    <!-- WORLD MAP                         -->
+    <!-- ================================= -->
+
+    <section id="mapScreen" class="screen">
+
+        <div class="map-content">
+
+            <!-- Blurred copy of the map that fills any letterbox space -->
+            <div class="map-backdrop"></div>
+
+            <h1>World Map</h1>
+
+            <!-- The map art + every location pin live in this stage so
+                 the whole thing can zoom into a location together.
+                 data-fx / data-fy = the point (in % of the map) the
+                 camera zooms toward when that location is entered. -->
+            <div class="map-stage" id="mapStage">
+
+                <!-- Kinetic Meadow (forest island) -->
+
+                <button class="level-btn level1"
+                        id="levelBtn1"
+                        data-level="1"
+                        data-fx="13.5" data-fy="33">
+
+                    <span>1</span>
+                    🌿 Kinetic Meadow
+
+                </button>
+
+
+                <!-- Force Falls (water island) -->
+
+                <button class="level-btn level2 locked"
+                        id="levelBtn2"
+                        data-level="2"
+                        data-fx="27.5" data-fy="67">
+
+                    <span>2</span>
+                    💧 Force Falls <span class="lockIcon">🔒</span>
+
+                </button>
+
+
+                <!-- Momentum City (neon city island) -->
+
+                <button class="level-btn level3 locked"
+                        id="levelBtn3"
+                        data-level="3"
+                        data-fx="48" data-fy="45">
+
+                    <span>3</span>
+                    ⚡ Momentum City <span class="lockIcon">🔒</span>
+
+                </button>
+
+
+                <!-- Energy Volcano (lava island) -->
+
+                <button class="level-btn level4 locked"
+                        id="levelBtn4"
+                        data-level="4"
+                        data-fx="69" data-fy="72">
+
+                    <span>4</span>
+                    🔥 Energy Volcano <span class="lockIcon">🔒</span>
+
+                </button>
+
+
+                <!-- Gravitas Kingdom (dark castle island) -->
+
+                <button class="level-btn level5 locked"
+                        id="levelBtn5"
+                        data-level="5"
+                        data-fx="87.5" data-fy="42">
+
+                    <span>5</span>
+                    👑 Gravitas Kingdom <span class="lockIcon">🔒</span>
+
+                </button>
+
+            </div>
+
+            <!-- Fades to black at the end of the zoom-in -->
+            <div class="map-fade" id="mapFade"></div>
+
+            <button class="backBtn" id="mapBackBtn">
+                ⬅ MENU
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- GAME SCREEN                       -->
+    <!-- ================================= -->
+
+    <section id="gameScreen" class="screen">
+
+    <div class="game-content">
+
+        <div class="game-hud">
+
+            <span id="lives">
+                ❤️❤️❤️
+            </span>
+
+            <span id="coinCounter">
+                🪙 0
+            </span>
+
+            <span id="scoreCounter">
+                ⭐ 0
+            </span>
+
+            <span id="shieldDisplay">🛡️ No Shield</span>
+            <span id="itemsDisplay">🔮 0 &nbsp; 🔑 0</span>
+
+            <button id="usePotionBtn" class="useItemBtn" title="Health Potion: restores 1 heart">
+                🧪 <span id="potionCount">0</span>
+            </button>
+
+            <button id="useMegaHeartBtn" class="useItemBtn" title="Mega Heart: restores 2 hearts">
+                ❤️ <span id="megaHeartCount">0</span>
+            </button>
+
+            <button id="leaveGameBtn">
+                🗺 MAP
+            </button>
+
+        </div>
+
+        <div id="levelStage">
+
+    <!-- SKY / CLOUD / MOUNTAIN BACKDROP (Mario-style, fixed to viewport) -->
+    <div id="cloudsLayer"></div>
+
+    <!-- LEVEL INTRODUCTION (shown every time a location is opened) -->
+    <div id="levelIntroOverlay">
+
+        <div id="levelIntroBox">
+
+            <h2 id="levelIntroTitle">
+                <span id="levelIntroIcon">🌿</span>
+                <span id="levelIntroName">Kinetic Meadow</span>
+            </h2>
+
+            <p id="levelIntroDetails">
+                A forest meadow.
+            </p>
+
+            <p id="levelIntroText">
+                Use ◀ ▶ to move and ⬆ to jump. Reach the wall and
+                answer a science question to break through. Avoid
+                monsters and pits — you only have 3 lives!
+            </p>
+
+            <button id="levelIntroStartBtn">
+                ▶ Start
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- SCROLLING WORLD (camera follows the player through this) -->
+    <div id="levelWorld">
+
+    <img
+        src="images/player-game.png"
+        id="gamePlayer"
+        alt="Explorer"
+    >
+
+    <!-- PLATFORMS (built per-level by script.js) -->
+    <div id="platformsLayer"></div>
+
+    <!-- SCENERY PROPS - trees, coral, lampposts, bones, etc, built
+         per-level (themed to each kingdom) by script.js -->
+    <div id="decorLayer"></div>
+
+    <!-- COINS (built per-level by script.js) -->
+    <div id="coinsLayer"></div>
+
+    <!-- MONSTERS (built per-level by script.js) -->
+    <div id="monstersLayer"></div>
+
+    <!-- PHYSICS WALLS (built per-level by script.js) -->
+    <div id="physicsWallsLayer"></div>
+
+<!-- LEVEL GOAL -->
+<div id="levelGoal">
+    🚩
+    <span id="levelGoalLabel">Finish</span>
+</div>
+
+<div id="groundLayer"></div>
+
+    </div>
+    <!-- /levelWorld -->
+
+    <!-- Toast telling the player to finish the remaining
+         questions before the Finish flag will count -->
+    <div id="goalLockedHint"></div>
+
+
+<!-- PHYSICS QUIZ -->
+<div id="quizOverlay">
+
+    <div id="quizBox">
+
+        <h2 id="quizTitle">⚡ Physics Challenge</h2>
+
+        <p id="quizTimer">⏱ 30</p>
+
+        <p id="questionText">
+            What is speed?
+        </p>
+
+        <div id="answerOptions">
+
+            <button class="answerBtn" data-answer="0">
+                A. Distance ÷ Time
+            </button>
+
+            <button class="answerBtn" data-answer="1">
+                B. Force × Mass
+            </button>
+
+            <button class="answerBtn" data-answer="2">
+                C. Mass ÷ Volume
+            </button>
+
+            <button class="answerBtn" data-answer="3">
+                D. Distance × Time
+            </button>
+
+        </div>
+
+        <div id="quizItems">
+
+            <button id="hintBtn" class="itemBtn">
+                🔮 Hint (<span id="hintCount">0</span>)
+            </button>
+
+            <button id="skipBtn" class="itemBtn">
+                🔑 Skip (<span id="skipCount">0</span>)
+            </button>
+
+        </div>
+
+        <p id="quizFeedback"></p>
+
+        <p id="quizExplanation"></p>
+
+        <p id="quizNextTip"></p>
+
+        <button id="quizContinueBtn">
+            Continue ▶
+        </button>
+
+    </div>
+
+</div>
+
+    </div>
+
+    <!-- MOBILE TOUCH CONTROLS - only shown on touch devices
+         (see CSS media query); drives the same movement/jump
+         logic as the keyboard, see bindHoldButton()/tryJump()
+         in script.js -->
+    <div id="touchControls">
+
+        <div id="touchMoveGroup">
+            <button id="touchLeftBtn" aria-label="Move left">◀</button>
+            <button id="touchRightBtn" aria-label="Move right">▶</button>
+        </div>
+
+        <div id="touchActionGroup">
+            <button id="touchJumpBtn" aria-label="Jump">⤴ JUMP</button>
+        </div>
+
+    </div>
+
+    </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- ROTATE DEVICE PROMPT              -->
+    <!-- Shown instead of the gameplay screen on narrow/portrait -->
+    <!-- phones - see the "10.6 LANDSCAPE-ONLY GAMEPLAY" rule in -->
+    <!-- style.css. Must stay a sibling AFTER #gameScreen in the -->
+    <!-- DOM for that CSS selector to match.                    -->
+    <!-- ================================= -->
+
+    <div id="rotateDeviceOverlay">
+        <div class="rotateIcon">📱</div>
+        <h2>Rotate your device</h2>
+        <p>SciVenture plays best in landscape - turn your phone sideways to continue.</p>
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- ONLINE LEADERBOARD                -->
+    <!-- ================================= -->
+    <div id="leaderboardModal" class="leaderboard-modal" aria-hidden="true">
+        <div class="leaderboard-box">
+            <h2>🏆 SciVenture Leaderboard</h2>
+            <p id="leaderboardStatus">Leaderboard is offline until Firebase is connected.</p>
+            <div id="leaderboardList"></div>
+            <div class="leaderboard-actions">
+                <button id="leaderboardRefreshBtn">🔄 REFRESH</button>
+                <button id="leaderboardCloseBtn">✔ DONE</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- NAME ENTRY MODAL                  -->
+    <!-- ================================= -->
+
+    <div id="nameModal">
+
+        <div id="nameModalBox">
+
+            <h2>🏆 Who's Playing?</h2>
+
+            <p>
+                Enter your name, Explorer.
+            </p>
+
+            <input type="text"
+                   id="nameModalInput"
+                   maxlength="16"
+                   placeholder="Your name">
+
+            <p id="nameModalError"></p>
+
+            <button id="nameModalSaveBtn">✔ SAVE</button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- LEVEL COMPLETE MODAL              -->
+    <!-- ================================= -->
+
+    <div id="levelCompleteModal">
+
+        <div id="levelCompleteModalBox">
+
+            <h2 id="levelCompleteTitle">💎 LOCATION COMPLETE!</h2>
+
+            <p id="levelCompleteBody"></p>
+
+            <div id="levelCompletePrizeBox" hidden>
+
+                <p id="levelCompletePrizeLabel">
+                    🏆 Congratulations! you have completed SciVenture
+                </p>
+
+                <a id="levelCompletePrizeBtn"
+                   class="prizeClaimBtn"
+                   href= "module.pdf"
+                   download="module.pdf"
+                   target="_blank"
+                   rel="noopener">
+                    🎁 Claim Your Prize
+                </a>
+
+            </div>
+
+            <div id="levelCompleteButtonRow">
+
+                <button id="levelCompleteMapBtn" class="levelCompleteBtn levelCompleteBtnSecondary">🗺 MAP</button>
+
+                <button id="levelCompleteRestartBtn" class="levelCompleteBtn levelCompleteBtnSecondary">↻ RESTART</button>
+
+                <button id="levelCompleteNextBtn" class="levelCompleteBtn levelCompleteBtnPrimary">▶ NEXT</button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- SETTINGS MODAL                    -->
+    <!-- ================================= -->
+
+    <div id="settingsModal">
+
+        <div id="settingsModalBox">
+
+            <h2>⚙ Settings</h2>
+
+            <div class="settingsRow">
+
+                <label for="musicVolumeSlider">
+                    🎵 Music Volume
+                </label>
+
+                <input type="range"
+                       id="musicVolumeSlider"
+                       min="0" max="100" value="50">
+
+            </div>
+
+            <div class="settingsRow settingsRowToggle">
+
+                <label for="musicMuteToggle">
+                    🔇 Mute Music
+                </label>
+
+                <input type="checkbox" id="musicMuteToggle">
+
+            </div>
+
+            <div class="settingsRow">
+
+                <label for="sfxVolumeSlider">
+                    🔊 Sound Effects
+                </label>
+
+                <input type="range"
+                       id="sfxVolumeSlider"
+                       min="0" max="100" value="60">
+
+            </div>
+
+            <div class="settingsRow settingsRowToggle">
+
+                <label for="sfxMuteToggle">
+                    🔇 Mute Sound Effects
+                </label>
+
+                <input type="checkbox" id="sfxMuteToggle">
+
+            </div>
+
+            <div class="settingsRow">
+
+                <label for="touchSizeSlider">
+                    🎮 Touch Button Size (mobile gameplay):
+                    <span id="touchSizeValue">100%</span>
+                </label>
+
+                <input type="range"
+                       id="touchSizeSlider"
+                       min="60" max="160" step="10" value="100">
+
+            </div>
+
+            <button id="resetProgressBtn">
+                🗑 Reset Game Progress
+            </button>
+
+            <button id="settingsCloseBtn">✔ DONE</button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- JAVASCRIPT                        -->
+    <!-- ================================= -->
+
+    <script src="script.js"></script>
+    <script type="module" src="firebase-leaderboard.js"></script>
+
+</body>
+
+</html>
