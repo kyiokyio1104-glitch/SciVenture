@@ -660,37 +660,9 @@ function notifyCloudSave() {
    4. LOADING SCREEN
    ========================================================= */
 
-let progress = 0;
-
-const loadingTimer = setInterval(() => {
-
-    progress += 2;
-
-    if (progress > 100) {
-        progress = 100;
-    }
-
-    if (loadingProgress) {
-        loadingProgress.style.width = progress + "%";
-    }
-
-    if (loadingPercent) {
-        loadingPercent.textContent = progress + "%";
-    }
-
-    if (progress >= 100) {
-
-        clearInterval(loadingTimer);
-
-        setTimeout(() => {
-
-            showScreen("menuScreen");
-
-        }, 400);
-
-    }
-
-}, 40);
+/* The loading bar is driven by the real asset preloader at the
+   very end of this file (see "REAL LOADING SCREEN"), once every
+   level/character list it needs has been defined. */
 
 
 /* =========================================================
@@ -2029,12 +2001,12 @@ const LEVELS = [
             { xPercent: 85, bottom: 170 }
         ],
         quizBank: [
-            { question: "Which of the following is a scalar quantity?", choices: ["Force", "Velocity", "Mass", "Displacement"], correctIndex: 2, explanation: "Mass has magnitude only (no direction), so it is a scalar. Force, velocity, and displacement are vectors." },
-            { question: "Which of the following is a vector quantity?", choices: ["Time", "Distance", "Speed", "Acceleration"], correctIndex: 3, explanation: "Acceleration has both magnitude and direction. Time, distance, and speed are scalars.", tip: "Look for the quantity that needs a direction, not just a number." },
-            { question: "What two characteristics are needed to completely describe a vector?", choices: ["Unit and time", "Magnitude and direction", "Mass and magnitude", "Distance and time"], correctIndex: 1, explanation: "A vector is fully described by its magnitude (how much) and its direction (which way).", tip: "A vector is completely described by how much and which way." },
-            { question: "Which pair consists of vector quantities?", choices: ["Speed and distance", "Mass and temperature", "Velocity and acceleration", "Time and energy"], correctIndex: 2, explanation: "Velocity and acceleration both have direction, so both are vectors. The other pairs are scalars.", tip: "Look for the pair where both quantities have direction." },
-            { question: "A student walks 8 m toward the east. What type of quantity describes this motion?", choices: ["Scalar", "Vector", "Constant", "Unit quantity"], correctIndex: 1, explanation: "It gives a size (8 m) and a direction (east), which makes it a vector (a displacement).", tip: "“8 m toward the east” tells you both the amount and the direction." },
-            { question: "A vector points 40° north of west. Which direction does it indicate?", choices: ["Northwest", "Northeast", "Southwest", "Southeast"], correctIndex: 0, explanation: "'North of west' means start at west and tilt toward north, which lands in the northwest region.", tip: "“North of west” means start facing west, then move toward north." }
+            { question: "What is electrical overloading?", choices: ["Using electricity from a generator", "Connecting too many appliances to one electrical outlet", "Turning off electrical appliances after use", "Using appliances with low power consumption"], correctIndex: 1, explanation: "Overloading happens when too many appliances are plugged into one outlet, drawing more current than the circuit can safely carry.", tip: "Think about what happens when too many devices pull power from the same outlet at once." },
+            { question: "What can cause an electric shock?", choices: ["Wearing rubber slippers", "Touching a properly insulated wire", "Touching an exposed electrical wire", "Turning off the main switch"], correctIndex: 2, explanation: "An exposed wire has no protective cover, so touching it lets current flow through your body. Rubber slippers, insulated wires, and switching off the power are all safe.", tip: "A shock happens when your body touches a live conductor with nothing covering it." },
+            { question: "What is the purpose of electrical insulation?", choices: ["To increase electrical current", "To prevent unwanted contact with electric conductors", "To make wires produce more electricity", "To increase the temperature of wires"], correctIndex: 1, explanation: "Insulation is the protective covering around a wire. It keeps people and other objects from touching the conductor inside.", tip: "Insulation is the protective cover on a wire. What does a cover keep you from doing?" },
+            { question: "What condition increases the risk of electrical accidents?", choices: ["Dry hands when operating switches", "Properly installed electrical outlets", "Using electrical appliances near water", "Unplugging appliances after use"], correctIndex: 2, explanation: "Water conducts electricity, so using appliances near water raises the chance of electric shock.", tip: "Water conducts electricity. Where should water and electricity never meet?" },
+            { question: "What device automatically interrupts an electrical circuit when excessive current flows?", choices: ["Electric fan", "Circuit breaker", "Light bulb", "Extension cord"], correctIndex: 1, explanation: "A circuit breaker trips and opens the circuit when the current is too high, protecting wires and appliances from overheating.", tip: "Look for the device built to switch the circuit off by itself when current gets too high." },
+            { question: "Which of the following explains why connecting several high-power appliances to one outlet is dangerous?", choices: ["It decreases the amount of electricity used.", "It can cause overheating and electrical fires.", "It makes appliances work more efficiently.", "It prevents electricity from flowing."], correctIndex: 1, explanation: "Too much current through one outlet heats the wires and the outlet. That heat can melt insulation and start a fire.", tip: "Too much current makes wires and outlets hot. What can extreme heat start?", time: 45 }
         ]
     },
 
@@ -2068,12 +2040,12 @@ const LEVELS = [
             { xPercent: 88, bottom: 290 }
         ],
         quizBank: [
-            { question: "The starting point of a vector is called the:", choices: ["Head", "Tail", "Resultant", "Component"], correctIndex: 1, explanation: "The starting point is the tail; the arrowhead (head) marks where the vector points.", tip: "Think of an arrow: the starting end has a special name." },
-            { question: "What does the arrowhead of a vector indicate?", choices: ["Magnitude", "Unit", "Direction", "Scale"], correctIndex: 2, explanation: "The arrowhead shows the direction the vector points. The arrow's length shows the magnitude.", tip: "The pointed end of the arrow tells you which way the vector is going." },
-            { question: "A vector points toward the lower-left portion of a coordinate plane. Which direction is this?", choices: ["Northeast", "Northwest", "Southeast", "Southwest"], correctIndex: 3, explanation: "Lower means south and left means west, so the direction is southwest.", tip: "On a coordinate plane, lower-left corresponds to a direction between south and west." },
-            { question: "A vector is represented using a scale of 1 cm = 5 N. If the arrow is 4 cm long, what is the magnitude of the vector?", choices: ["9 N", "15 N", "20 N", "25 N"], correctIndex: 2, explanation: "Multiply the length by the scale: 4 cm × 5 N/cm = 20 N.", tip: "Multiply the arrow's length by the given scale to find the magnitude.", time: 45 },
-            { question: "Two vectors point in the same direction. Their magnitudes are 6 units and 9 units. What is their resultant?", choices: ["3 units", "15 units", "54 units", "6 units"], correctIndex: 1, explanation: "Vectors in the same direction simply add: 6 + 9 = 15 units in that same direction.", tip: "Vectors pointing in the same direction are added together.", time: 45 },
-            { question: "A vector is 12 N east and another vector is 5 N east. What is the resultant?", choices: ["7 N east", "17 N east", "60 N east", "17 N west"], correctIndex: 1, explanation: "Both point east, so they add: 12 N + 5 N = 17 N east.", tip: "Both vectors point east, so add their magnitudes instead of subtracting.", time: 45 }
+            { question: "Which of the following explains why damaged electrical wires should be replaced immediately?", choices: ["They make appliances look unattractive.", "They consume less electrical energy.", "They can expose conductors and cause electric shock.", "They increase the lifespan of appliances."], correctIndex: 2, explanation: "Damaged insulation can expose the conductor inside, and touching it can cause an electric shock or a short circuit.", tip: "Think about what lies underneath the cover of a wire once the cover is damaged." },
+            { question: "Which of the following explains why electrical appliances should not be handled with wet hands?", choices: ["Water can increase the risk of electric shock.", "Water makes appliances use less electricity.", "Wet hands prevent appliances from overheating.", "Water automatically turns off electrical circuits."], correctIndex: 0, explanation: "Water lowers your body's resistance and helps current flow through you, which raises the risk of electric shock.", tip: "Water helps electricity travel. What does that mean for your body?" },
+            { question: "Which of the following describes the importance of grounding an electrical appliance?", choices: ["It increases the appliance's electrical power.", "It provides a safe path for fault current to flow to the ground.", "It makes the appliance consume more electricity.", "It prevents the appliance from receiving electricity."], correctIndex: 1, explanation: "If a live wire touches the metal body of an appliance, the ground wire carries the fault current safely to the earth instead of through you.", tip: "Grounding gives stray (fault) current somewhere safe to go. Where does it end up?" },
+            { question: "How should you respond when you notice that an extension cord becomes unusually hot while several appliances are connected to it?", choices: ["Continue using it until the appliances are finished.", "Cover the extension cord with cloth.", "Disconnect the appliances safely and avoid overloading the cord.", "Add more appliances to distribute the electricity."], correctIndex: 2, explanation: "A hot cord is a sign of overloading. Disconnect the appliances safely and reduce the load. Covering it traps heat and adding more appliances makes it worse.", tip: "A hot cord is a warning sign. Remove the cause, don't add to it.", time: 45 },
+            { question: "How should you handle an electric fan with damaged cord insulation?", choices: ["Wrap it with ordinary paper.", "Continue using the fan carefully.", "Stop using the fan and have the cord properly replaced.", "Touch the damaged part to check if electricity is flowing."], correctIndex: 2, explanation: "Damaged insulation is a shock and fire hazard. The fan should not be used until the cord is properly replaced.", tip: "A temporary fix or careful use still leaves the danger. What is the safest permanent solution?" },
+            { question: "How can you ensure your safety when water is accidentally spilled near an electrical outlet?", choices: ["Immediately wipe the water while the outlet is energized.", "Avoid touching the wet area and have the power safely disconnected by a responsible person.", "Continue using the appliance.", "Pour more water to dilute the spilled water."], correctIndex: 1, explanation: "Water near a live outlet can cause shock. Stay away from the wet area and let a responsible person safely cut the power first.", tip: "Do not touch anything wet near a live outlet. Make the power safe first.", time: 45 }
         ]
     },
 
@@ -2112,12 +2084,12 @@ const LEVELS = [
             { xPercent: 90, bottom: 240 }
         ],
         quizBank: [
-            { question: "A 15 N force acts to the right while a 6 N force acts to the left. What is the resultant force?", choices: ["9 N to the right", "9 N to the left", "21 N to the right", "21 N to the left"], correctIndex: 0, explanation: "Opposite directions subtract: 15 N − 6 N = 9 N, in the direction of the larger force (right).", tip: "Forces pointing in opposite directions are subtracted. The larger force determines the direction.", time: 45 },
-            { question: "A person walks 20 m east and then 8 m west. What is the resulting displacement?", choices: ["12 m east", "12 m west", "28 m east", "28 m west"], correctIndex: 0, explanation: "Displacement is the net change in position: 20 m east − 8 m west = 12 m east.", tip: "Displacement = change in position. Compare the eastward and westward movements.", time: 45 },
-            { question: "A force of 25 N acts west while another force of 10 N acts east. What is the resultant force?", choices: ["15 N east", "15 N west", "35 N east", "35 N west"], correctIndex: 1, explanation: "Subtract the smaller from the larger: 25 N − 10 N = 15 N, in the direction of the larger force (west).", tip: "The larger force is pointing west, so the resultant points west.", time: 45 },
-            { question: "When a vector is resolved, it is usually separated into:", choices: ["Mass and time components", "Horizontal and vertical components", "Speed and distance components", "North and south components only"], correctIndex: 1, explanation: "Resolving a vector splits it into perpendicular horizontal (x) and vertical (y) components.", tip: "A vector can be split into horizontal (x) and vertical (y) parts." },
-            { question: "Which formula is used to find the horizontal component?", choices: ["Vx = V sin θ", "Vx = V cos θ", "Vx = V tan θ", "Vx = V + θ"], correctIndex: 1, explanation: "The horizontal component is next to the angle (measured from the horizontal), so it uses cosine: Vx = V cos θ.", tip: "If the angle is measured from the horizontal, cosine is used for the horizontal component." },
-            { question: "Which formula is used to find the vertical component?", choices: ["Vy = V sin θ", "Vy = V cos θ", "Vy = V tan θ", "Vy = V − θ"], correctIndex: 0, explanation: "The vertical component is opposite the angle, so it uses sine: Vy = V sin θ.", tip: "The vertical component uses sine when the angle is measured from the horizontal." }
+            { question: "Why does a circuit breaker frequently trip when a family uses an electric iron, rice cooker, and electric kettle at the same time?", choices: ["The appliances are producing too little heat.", "The electrical circuit may be overloaded.", "The appliances are not using electricity.", "The electrical outlets are properly grounded."], correctIndex: 1, explanation: "Heating appliances draw a lot of current. Used together, they can exceed what the circuit can handle, so the breaker trips to protect it.", tip: "Iron, rice cooker, and kettle all draw high current. What happens to a circuit that carries too much?", time: 45 },
+            { question: "Why is Installation B more dangerous than Installation A if Installation A has properly insulated wires and secure connections, while Installation B has exposed wires and loose connections?", choices: ["Installation A has a greater risk of electrocution.", "Installation B is safer because electricity flows freely.", "Installation B has a higher risk of electrical accidents.", "Both installations have exactly the same safety level."], correctIndex: 2, explanation: "Exposed wires can cause shock, and loose connections can spark and overheat. Installation B has both problems, so its accident risk is higher.", tip: "Compare the problems in each installation: which one has insulation and secure connections?", time: 45 },
+            { question: "A family wants to improve electrical safety in their home. Which of the following actions would be the BEST decision?", choices: ["Using damaged extension cords if they still work.", "Connecting several appliances to one outlet.", "Regularly checking electrical wires and avoiding overloaded outlets.", "Handling electrical switches with wet hands."], correctIndex: 2, explanation: "Regular checks catch damaged wires early, and avoiding overloaded outlets prevents overheating. The other options are all hazards.", tip: "Choose the action that prevents problems, not the ones that create hazards.", time: 45 },
+            { question: "Your school asks your group to develop an electrical safety plan for the classroom. Which plan would be the MOST effective?", choices: ["Allow students to repair damaged wires without supervision.", "Use multiple extension cords for all electrical appliances.", "Establish regular inspections, proper appliance use, and immediate reporting of electrical hazards.", "Keep electrical appliances connected even when not in use."], correctIndex: 2, explanation: "A good safety plan is proactive: inspect regularly, use appliances correctly, and report hazards right away. The other options add risk.", tip: "The best plan is one that prevents accidents through checking, correct use, and reporting.", time: 45 },
+            { question: "What principle explains why an object experiences an upward buoyant force when placed in a fluid?", choices: ["Newton's First Law", "Archimedes' Principle", "Pascal's Principle", "Law of Conservation of Energy"], correctIndex: 1, explanation: "Archimedes' Principle explains buoyancy: a fluid pushes up on any object placed in it.", tip: "This principle is named after the Greek scientist famous for shouting \"Eureka!\" in the bath." },
+            { question: "What does Archimedes' Principle state about the buoyant force acting on an object?", choices: ["It is equal to the weight of the object.", "It is equal to the mass of the object.", "It is equal to the weight of the fluid displaced.", "It is equal to the volume of the object."], correctIndex: 2, explanation: "The buoyant force on an object equals the weight of the fluid it displaces.", tip: "Buoyant force is tied to the fluid that gets pushed aside, not to the object itself." }
         ]
     },
 
@@ -2126,7 +2098,7 @@ const LEVELS = [
         key: "energyVolcano",
         name: "Energy Volcano",
         icon: "🔥",
-        introSubject: "energy",
+        introSubject: "physics",
         crystalName: "Ember Crystal",
         sceneDetails: "Scorched, fire-cracked rocks and rivers of glowing lava, with flames flickering across the ground.",
         theme: "theme-volcano",
@@ -2151,12 +2123,12 @@ const LEVELS = [
             { xPercent: 92, bottom: 200 }
         ],
         quizBank: [
-            { question: "A 10 N vector makes an angle of 30° with the horizontal. What is its horizontal component?", choices: ["5.00 N", "8.66 N", "10.00 N", "15.00 N"], correctIndex: 1, explanation: "Vx = V cos θ = 10 × cos 30° = 10 × 0.866 = 8.66 N.", tip: "For the horizontal component, use V cos θ. Substitute 10 N and 30°.", time: 60 },
-            { question: "A 20 N vector makes an angle of 30° with the horizontal. What is its vertical component?", choices: ["5.00 N", "10.00 N", "17.32 N", "20.00 N"], correctIndex: 1, explanation: "Vy = V sin θ = 20 × sin 30° = 20 × 0.5 = 10.00 N.", tip: "For the vertical component, use V sin θ. Remember that sin 30° = 0.5.", time: 60 },
-            { question: "A 15 N vector is directed at 60° above the horizontal. What is its horizontal component?", choices: ["5.00 N", "7.50 N", "12.99 N", "15.00 N"], correctIndex: 1, explanation: "Vx = V cos θ = 15 × cos 60° = 15 × 0.5 = 7.50 N.", tip: "Horizontal component = V cos θ. At 60°, cosine is 0.5.", time: 60 },
-            { question: "A 12 N vector is directed at 30° above the horizontal. What is its vertical component?", choices: ["3.00 N", "6.00 N", "10.39 N", "12.00 N"], correctIndex: 1, explanation: "Vy = V sin θ = 12 × sin 30° = 12 × 0.5 = 6.00 N.", tip: "Vertical component = V sin θ. At 30°, sine is 0.5.", time: 60 },
-            { question: "The horizontal components of several vectors add up to 6 m, while the vertical components add up to 8 m. What is the magnitude of the resultant?", choices: ["2 m", "10 m", "14 m", "48 m"], correctIndex: 1, explanation: "R = √(ΣX² + ΣY²) = √(6² + 8²) = √100 = 10 m.", tip: "To find the resultant from horizontal and vertical components, use R = √(x² + y²).", time: 60 },
-            { question: "A resultant has horizontal component of 5 m and vertical component of 12 m. What is its magnitude?", choices: ["7 m", "13 m", "17 m", "60 m"], correctIndex: 1, explanation: "R = √(5² + 12²) = √169 = 13 m.", tip: "Use the Pythagorean theorem: √(5² + 12²).", time: 60 }
+            { question: "What principle states that pressure applied to an enclosed fluid is transmitted equally in all directions?", choices: ["Bernoulli's Principle", "Archimedes' Principle", "Pascal's Principle", "Newton's Third Law"], correctIndex: 2, explanation: "Pascal's Principle: pressure applied to an enclosed fluid is transmitted equally throughout the fluid in all directions.", tip: "Think of the scientist whose name is also used for the unit of pressure." },
+            { question: "What device uses Pascal's Principle to operate?", choices: ["Hydraulic lift", "Thermometer", "Compass", "Electric fan"], correctIndex: 0, explanation: "A hydraulic lift uses an enclosed fluid to transmit pressure, so a small force can lift a heavy load.", tip: "Look for the device that uses liquid in a closed system to lift heavy things." },
+            { question: "What is an example of Archimedes' Principle in everyday life?", choices: ["A hydraulic car brake", "A ship floating on seawater", "A bicycle pump", "A hydraulic press"], correctIndex: 1, explanation: "A ship floats because it displaces water, which produces an upward buoyant force. The other examples use Pascal's Principle or air pressure.", tip: "Look for the example about floating, not about pressure in an enclosed fluid." },
+            { question: "Which of the following explains why a large steel ship can float on water even though steel is denser than water?", choices: ["The ship does not experience gravity.", "The ship displaces enough water to produce a buoyant force that balances its weight.", "Steel becomes lighter when placed in water.", "Water has no weight when inside a harbor."], correctIndex: 1, explanation: "The ship's hollow shape displaces a large volume of water. The buoyant force equals that water's weight and balances the ship's weight.", tip: "A ship's shape matters. How much water does it push aside?", time: 45 },
+            { question: "Which of the following explains why a person feels lighter when standing in a swimming pool?", choices: ["The person's mass decreases in water.", "Water removes the person's gravitational force.", "The water exerts an upward buoyant force on the person.", "The person's weight becomes zero."], correctIndex: 2, explanation: "Water pushes up on the person with a buoyant force, so less of the body's weight is felt on the pool floor. Mass and gravity don't change.", tip: "Mass and gravity stay the same. Something is pushing you up. What is it?" },
+            { question: "Which of the following explains how a hydraulic lift raises a heavy vehicle using a relatively small force?", choices: ["It increases the vehicle's mass.", "It uses Pascal's Principle to transmit pressure through an enclosed fluid.", "It removes the effect of gravity.", "It uses air pressure to decrease the vehicle's weight."], correctIndex: 1, explanation: "A small force on a small piston creates pressure that is transmitted through the fluid to a larger piston, producing a much larger force.", tip: "Pressure in an enclosed fluid is transmitted equally. Which principle is that?", time: 45 }
         ]
     },
 
@@ -2165,7 +2137,7 @@ const LEVELS = [
         key: "waveCastle",
         name: "Gravitas Kingdom",
         icon: "🌊",
-        introSubject: "sound",
+        introSubject: "physics",
         crystalName: "Echo Crystal",
         sceneDetails: "A dark, misty kingdom of withered grass, scattered bones, and crows perched on crumbling stone.",
         theme: "theme-castle",
@@ -2192,12 +2164,12 @@ const LEVELS = [
             { xPercent: 90, bottom: 230 }
         ],
         quizBank: [
-            { question: "The horizontal component of a resultant is 3 m and the vertical component is 4 m. What is the resultant magnitude?", choices: ["1 m", "5 m", "7 m", "12 m"], correctIndex: 1, explanation: "R = √(3² + 4²) = √25 = 5 m.", tip: "Remember the 3-4-5 triangle: its hypotenuse is 5.", time: 60 },
-            { question: "A vector has components of 9 N horizontally and 12 N vertically. What is the magnitude of the vector?", choices: ["3 N", "15 N", "21 N", "108 N"], correctIndex: 1, explanation: "R = √(9² + 12²) = √225 = 15 N.", tip: "9 and 12 form a scaled-up 3-4-5 triangle.", time: 60 },
-            { question: "A resultant has a horizontal component of 4 m and a vertical component of 4 m. What angle does it make with the horizontal?", choices: ["30°", "45°", "60°", "90°"], correctIndex: 1, explanation: "θ = tan⁻¹(4/4) = tan⁻¹(1) = 45°.", tip: "When the horizontal and vertical components are equal, the angle is halfway between them.", time: 60 },
-            { question: "A resultant has Σx = 3 m and Σy = 4 m. Which expression should be used to find its angle with the horizontal?", choices: ["tan⁻¹(3/4)", "tan⁻¹(4/3)", "sin⁻¹(3/4)", "cos⁻¹(4/3)"], correctIndex: 1, explanation: "The angle with the horizontal is θ = tan⁻¹(Σy / Σx) = tan⁻¹(4/3), which is about 53°.", tip: "To find the angle, use θ = tan⁻¹(y/x)." },
-            { question: "A vector has a positive horizontal component and a negative vertical component. In which quadrant is the resultant located?", choices: ["Quadrant I", "Quadrant II", "Quadrant III", "Quadrant IV"], correctIndex: 3, explanation: "Positive x and negative y puts the vector in Quadrant IV (lower right).", tip: "Positive x = right/east. Negative y = down/south." },
-            { question: "A resultant has Σx = 6 m and Σy = −8 m. What is the magnitude and general direction of the resultant?", choices: ["10 m, northeast", "10 m, northwest", "10 m, southeast", "14 m, southwest"], correctIndex: 2, explanation: "R = √(6² + (−8)²) = 10 m. Positive x (east) and negative y (south) means it points southeast.", tip: "For x = 6 and y = −8, first find the magnitude using R = √(x² + y²), then identify the direction from the signs.", time: 75 }
+            { question: "Which of the following explains why hydraulic brakes are effective in stopping vehicles?", choices: ["They use liquid to transmit applied pressure to the braking mechanism.", "They use magnets to stop the wheels.", "They decrease the mass of the vehicle.", "They prevent friction from occurring."], correctIndex: 0, explanation: "Pressing the brake pedal pressurizes the brake fluid, which transmits the pressure to the brakes at each wheel (Pascal's Principle).", tip: "Brake fluid does the job of carrying the force from the pedal to the wheels." },
+            { question: "How can you explain the observation that a plastic ball floats on the surface when placed in a container filled with water?", choices: ["Pascal's Principle", "Archimedes' Principle", "Newton's Second Law", "Law of Inertia"], correctIndex: 1, explanation: "Floating is explained by Archimedes' Principle: the buoyant force from the displaced water balances the ball's weight.", tip: "Floating and sinking are about buoyancy. Which principle covers that?" },
+            { question: "How does a hydraulic car lift raise a vehicle for repair?", choices: ["Through Archimedes' Principle", "Through Pascal's Principle", "Through Newton's First Law", "Through the Law of Universal Gravitation"], correctIndex: 1, explanation: "A hydraulic lift transmits pressure through an enclosed fluid, which is Pascal's Principle.", tip: "Enclosed fluid + pressure transmitted equally. Which principle is that?" },
+            { question: "How does the buoyant force change when a cargo ship carries more goods and displaces more water?", choices: ["The buoyant force increases to support the additional weight.", "The gravitational force disappears.", "The ship automatically becomes lighter.", "The density of seawater becomes zero."], correctIndex: 0, explanation: "A heavier ship sinks lower and displaces more water. The buoyant force equals the weight of the displaced water, so it increases to match the added weight.", tip: "More displaced water means more weight of displaced fluid. What happens to the buoyant force?", time: 45 },
+            { question: "Why does Object A float while Object B sinks when both are placed in water?", choices: ["Object A has a lower average density than water, while Object B has a higher average density than water.", "Object A has no mass, while Object B has mass.", "Object A experiences gravity, while Object B does not.", "Object B does not experience buoyant force."], correctIndex: 0, explanation: "An object floats if its average density is less than the fluid's, and sinks if it is greater. Both objects have mass, feel gravity, and feel buoyant force.", tip: "Compare each object's average density with the density of water.", time: 45 },
+            { question: "A business owner wants to purchase equipment for lifting heavy vehicles in an automobile repair shop. Which equipment should the owner choose because it effectively applies Pascal's Principle?", choices: ["Mechanical weighing scale", "Hydraulic vehicle lift", "Water thermometer", "Floating dock"], correctIndex: 1, explanation: "A hydraulic vehicle lift applies Pascal's Principle to lift heavy vehicles with a small input force.", tip: "Pick the equipment that lifts heavy loads using pressure in an enclosed fluid.", time: 45 }
         ]
     }
 
@@ -5175,7 +5147,7 @@ function showQuizExplanation() {
    it previews the first question of the next kingdom instead.
    ========================================================= */
 
-const FINAL_TRIVIA = "🏆 Final Trivia: You now know how to identify vectors, add them, resolve them into components, and find their magnitude and direction!";
+const FINAL_TRIVIA = "🏆 Final Trivia: You now know how to stay safe around electricity, and how buoyancy and Pascal's Principle explain floating ships and hydraulic lifts!";
 
 function getNextQuestionTipText(wall) {
 
@@ -7323,5 +7295,259 @@ function saveEditorMap() {
         });
 
     }
+
+})();
+
+
+
+/* =========================================================
+   REAL LOADING SCREEN
+
+   The bar now shows how ready the game really is. It waits for:
+     1. Fonts (Fredoka / Bungee)
+     2. Screen backgrounds, map art, character portraits
+     3. The selected character's animation frames
+     4. Monster sprites
+     5. Backgrounds of every location you've unlocked
+     6. The menu music file
+
+   Those are "critical" - the menu only opens once they're all
+   ready, so there are no black/blank screens or pop-in after the
+   loading screen. Everything else (locked characters' frames,
+   locked locations, per-level music) keeps downloading quietly
+   in the background once the menu is up.
+
+   Safety nets so the game can never get stuck on loading:
+   - a broken/missing file counts as "done" (it is logged to the
+     console) instead of blocking the bar
+   - each file has its own timeout, and the whole screen has a
+     maximum wait
+   ========================================================= */
+
+(function setupRealLoadingScreen() {
+
+    const ASSET_TIMEOUT_MS = 10000;   // give up on one slow file
+    const MAX_WAIT_MS = 25000;        // give up on the whole screen
+    const MIN_SHOW_MS = 700;          // avoid a one-frame flash on fast loads
+
+    const startTime = performance.now();
+
+    /* Keeps decoded images alive so the browser doesn't drop them. */
+    window.__sciventurePreloaded = window.__sciventurePreloaded || [];
+
+    function withTimeout(promise) {
+
+        return Promise.race([
+            promise,
+            new Promise(resolve => setTimeout(resolve, ASSET_TIMEOUT_MS))
+        ]);
+
+    }
+
+    function loadImage(path) {
+
+        return withTimeout(new Promise(resolve => {
+
+            const img = new Image();
+
+            img.onload = () => {
+
+                window.__sciventurePreloaded.push(img);
+
+                /* decode() = the image is ready to paint instantly. */
+                if (img.decode) {
+                    img.decode().catch(() => {}).then(resolve);
+                } else {
+                    resolve();
+                }
+
+            };
+
+            img.onerror = () => {
+                console.warn("⚠️ Could not preload image:", path);
+                resolve();
+            };
+
+            img.src = path;
+
+        }));
+
+    }
+
+    /* Downloads a file (audio) into the browser cache. fetch() works
+       without a user gesture, unlike an <audio> element on phones. */
+    function loadFile(path) {
+
+        return withTimeout(
+            fetch(path)
+                .then(response => response.blob())
+                .catch(() => {
+                    console.warn("⚠️ Could not preload file:", path);
+                })
+        );
+
+    }
+
+    function loadFonts() {
+
+        if (!document.fonts || !document.fonts.load) {
+            return Promise.resolve();
+        }
+
+        return withTimeout(
+            Promise.all([
+                document.fonts.load('400 16px "Fredoka"'),
+                document.fonts.load('600 16px "Fredoka"'),
+                document.fonts.load('700 16px "Fredoka"'),
+                document.fonts.load('400 16px "Bungee"')
+            ]).catch(() => {})
+        );
+
+    }
+
+    /* ---------- build the two asset lists ---------- */
+
+    const criticalImages = new Set();
+    const backgroundImages = new Set();
+    const criticalFiles = new Set();
+    const backgroundFiles = new Set();
+
+    function addImages(target, list) {
+        list.forEach(path => { if (path) target.add(path); });
+    }
+
+    function framesOf(frameSet) {
+
+        if (!frameSet) return [];
+
+        return Object.keys(frameSet).reduce(
+            (all, state) => all.concat(frameSet[state]),
+            []
+        );
+
+    }
+
+    const unlocked = getUnlockedLevel();
+    const selectedKey = getSelectedCharacterKey();
+
+    /* Screens + map */
+    addImages(criticalImages, Object.keys(SCREEN_BACKGROUNDS).map(id => SCREEN_BACKGROUNDS[id]));
+    addImages(criticalImages, [
+        "images/logo.png",
+        "images/player-game.png",
+        "images/player-map.png"
+    ]);
+
+    /* Character portraits (shown in the character grid / profile) */
+    addImages(criticalImages, CHARACTERS.map(c => c.image));
+
+    /* Selected character: every animation frame + shield flash */
+    addImages(criticalImages, framesOf(ANIM_FRAMES_BY_CHARACTER[selectedKey]));
+    addImages(criticalImages, SHIELD_FRAMES_BY_CHARACTER[selectedKey] || []);
+
+    /* Monster sprites */
+    addImages(criticalImages, Object.keys(MONSTER_TYPE_BY_THEME).map(
+        theme => "images/monsters/" + MONSTER_TYPE_BY_THEME[theme] + ".png"
+    ));
+
+    /* Backgrounds + music of the locations the player can enter now */
+    LEVELS.forEach(level => {
+
+        if (level.id <= unlocked) {
+            addImages(criticalImages, [level.bgImage]);
+        } else {
+            addImages(backgroundImages, [level.bgImage]);
+        }
+
+        if (level.bgMusic) backgroundFiles.add(level.bgMusic);
+
+    });
+
+    /* Menu music: needed right away */
+    criticalFiles.add(DEFAULT_MUSIC);
+
+    /* Everything else: other characters' frames, in the background */
+    Object.keys(ANIM_FRAMES_BY_CHARACTER).forEach(key => {
+
+        if (key === selectedKey) return;
+
+        addImages(backgroundImages, framesOf(ANIM_FRAMES_BY_CHARACTER[key]));
+
+    });
+
+    Object.keys(SHIELD_FRAMES_BY_CHARACTER).forEach(key => {
+
+        if (key === selectedKey) return;
+
+        addImages(backgroundImages, SHIELD_FRAMES_BY_CHARACTER[key]);
+
+    });
+
+    /* Don't load twice anything that is already in the critical list. */
+    criticalImages.forEach(path => backgroundImages.delete(path));
+    criticalFiles.forEach(path => backgroundFiles.delete(path));
+
+    /* ---------- run the critical loads, tracking progress ---------- */
+
+    const tasks = [loadFonts].concat(
+        Array.from(criticalImages).map(path => () => loadImage(path)),
+        Array.from(criticalFiles).map(path => () => loadFile(path))
+    );
+
+    let doneCount = 0;
+    let finished = false;
+
+    tasks.forEach(task => {
+
+        task().catch(() => {}).then(() => {
+            doneCount++;
+        });
+
+    });
+
+    /* ---------- smooth bar that follows the real progress ---------- */
+
+    let shown = 0;
+
+    const timer = setInterval(() => {
+
+        const elapsed = performance.now() - startTime;
+        const real = (doneCount / tasks.length) * 100;
+
+        const allDone = doneCount >= tasks.length;
+        const timedOut = elapsed >= MAX_WAIT_MS;
+
+        /* Ease toward the real value so the bar glides instead of
+           jumping when a big file finishes. Never runs past it. */
+        const target = (allDone || timedOut) ? 100 : Math.min(99, real);
+
+        shown += Math.max(0.6, (target - shown) * 0.2);
+
+        if (shown > target) shown = target;
+
+        const rounded = Math.round(shown);
+
+        if (loadingProgress) loadingProgress.style.width = rounded + "%";
+        if (loadingPercent) loadingPercent.textContent = rounded + "%";
+
+        if (shown >= 100 && !finished && elapsed >= MIN_SHOW_MS) {
+
+            finished = true;
+
+            clearInterval(timer);
+
+            setTimeout(() => {
+
+                showScreen("menuScreen");
+
+                /* Menu is up - quietly fetch the rest. */
+                backgroundImages.forEach(path => { loadImage(path); });
+                backgroundFiles.forEach(path => { loadFile(path); });
+
+            }, 300);
+
+        }
+
+    }, 40);
 
 })();
