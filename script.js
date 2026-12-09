@@ -751,6 +751,104 @@ updateMenuPlayerName();
 updateScoreDisplay();
 
 
+/* =========================================================
+   GOOGLE SIGN-IN (menu UI)
+   ---------------------------------------------------------
+   The actual Firebase Auth work lives in google-auth.js, which
+   exposes window.signInWithGoogle / window.signOutOfGoogle and
+   calls window.renderGoogleAuth(user) whenever the signed-in
+   user changes (user is null when signed out).
+   ========================================================= */
+
+(function setupGoogleAuthUI() {
+
+    const signInBtn  = document.getElementById("googleSignInBtn");
+    const signOutBtn = document.getElementById("googleSignOutBtn");
+    const userBox    = document.getElementById("googleUserBox");
+    const userPhoto  = document.getElementById("googleUserPhoto");
+    const userLabel  = document.getElementById("googleUserLabel");
+    const msgEl      = document.getElementById("googleAuthMsg");
+
+    if (!signInBtn) return;
+
+    function showMessage(text) {
+        if (msgEl) msgEl.textContent = text || "";
+    }
+
+    window.renderGoogleAuth = function (user) {
+
+        showMessage("");
+        signInBtn.disabled = false;
+
+        if (!user) {
+            signInBtn.hidden = false;
+            if (userBox) userBox.hidden = true;
+            return;
+        }
+
+        signInBtn.hidden = true;
+        if (userBox) userBox.hidden = false;
+
+        if (userLabel) {
+            userLabel.textContent =
+                user.email || user.displayName || "Signed in";
+        }
+
+        if (userPhoto) {
+            if (user.photoURL) {
+                userPhoto.src = user.photoURL;
+                userPhoto.hidden = false;
+            } else {
+                userPhoto.removeAttribute("src");
+                userPhoto.hidden = true;
+            }
+        }
+
+        /* First time with no name yet? Use the Google name. */
+        if (!getPlayerName() && user.displayName) {
+            setPlayerName(user.displayName.trim().slice(0, 16));
+        }
+
+    };
+
+    signInBtn.addEventListener("click", async () => {
+
+        if (typeof window.signInWithGoogle !== "function") {
+            showMessage("Sign-in isn't ready yet. Check your connection and try again.");
+            return;
+        }
+
+        signInBtn.disabled = true;
+        showMessage("");
+
+        try {
+            await window.signInWithGoogle();
+        } catch (error) {
+            showMessage(
+                (error && error.userMessage) ||
+                "Couldn't sign in. Please try again."
+            );
+        }
+
+        signInBtn.disabled = false;
+
+    });
+
+    if (signOutBtn) {
+        signOutBtn.addEventListener("click", async () => {
+            if (typeof window.signOutOfGoogle === "function") {
+                try {
+                    await window.signOutOfGoogle();
+                } catch (error) {
+                    showMessage("Couldn't sign out. Please try again.");
+                }
+            }
+        });
+    }
+
+})();
+
+
 /* CUSTOMIZE */
 
 if (customizeBtn) {
