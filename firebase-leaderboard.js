@@ -57,6 +57,7 @@ window.firebaseAuthReady = new Promise((resolve, reject) => {
     rejectFirebaseAuthReady = reject;
 });
 let authReadyPromise = null;
+let authStateUnsubscribe = null;
 let cloudSaveTimer = null;
 let lastSavePromise = Promise.resolve();
 
@@ -129,11 +130,33 @@ async function initFirebase() {
             throw new Error("Firebase authentication failed.");
         }
 
+        // Keep the shared user reference updated after Google sign-in,
+        // account linking, or switching to another Google account.
+        if (!authStateUnsubscribe) {
+            authStateUnsubscribe = onAuthStateChanged(auth, async user => {
+                const previousUid = currentUser?.uid || null;
+                currentUser = user;
+                const nextUid = user?.uid || null;
+
+                // The first callback is the same user we just initialized.
+                if (!nextUid || nextUid === previousUid) return;
+
+                console.log("🔄 Firebase account changed. Syncing progress for UID:", nextUid);
+
+                if (databaseConfigured) {
+                    try {
+                        await syncCloudProgress(nextUid);
+                    } catch (syncError) {
+                        console.warn("⚠️ Progress sync after account change skipped:", syncError);
+                    }
+                }
+            });
+        }
 
         console.log(
             "✅ Firebase connected. UID:",
             currentUser.uid,
-            "(anonymous)"
+            currentUser.isAnonymous ? "(anonymous)" : "(signed in)"
         );
 
         if (databaseConfigured) {
@@ -266,35 +289,36 @@ function mergeProgress(localData = {}, cloudData = {}) {
     return merged;
 }
 
-async function writeCloudProgress(data) {
-    const progressRef = getProgressRef();
+async function writeCloudProgress(data, uid = currentUser?.uid) {
+    const progressRef = getProgressRef(uid);
 
     if (!progressRef) return;
 
     await set(progressRef, data);
-    console.log("☁️ SciVenture progress saved:", currentUser.uid);
+    console.log("☁️ SciVenture progress saved:", uid);
 }
 
-async function syncCloudProgress() {
-    if (!databaseConfigured || !currentUser) return;
+async function syncCloudProgress(uid = currentUser?.uid) {
+    if (!databaseConfigured || !uid) return;
 
     const localData =
         typeof window.getLocalProgressSnapshot === "function"
             ? window.getLocalProgressSnapshot()
             : {};
 
-    const cloudData = await readCloudProgress();
+    const cloudData = await readCloudProgress(uid);
     const merged = mergeProgress(localData, cloudData || {});
 
     if (typeof window.applyCloudProgress === "function") {
         window.applyCloudProgress(merged);
     }
 
-    await writeCloudProgress(merged);
+    await writeCloudProgress(merged, uid);
 }
 
 async function saveGameProgressToCloud() {
-    if (!databaseConfigured || !currentUser) return;
+    const uid = currentUser?.uid;
+    if (!databaseConfigured || !uid) return;
 
     const localData =
         typeof window.getLocalProgressSnapshot === "function"
@@ -304,7 +328,7 @@ async function saveGameProgressToCloud() {
     if (!localData) return;
 
     /* Anonymous Firebase accounts are allowed to save progress. */
-    const currentCloud = await readCloudProgress();
+    const currentCloud = await readCloudProgress(uid);
     const merged = mergeProgress(localData, currentCloud || {});
 
     /*
@@ -316,7 +340,7 @@ async function saveGameProgressToCloud() {
         await writeCloudProgress({
             ...localData,
             savedAt: Date.now()
-        });
+        }, uid);
         return;
     }
 
@@ -324,7 +348,7 @@ async function saveGameProgressToCloud() {
         window.applyCloudProgress(merged);
     }
 
-    await writeCloudProgress(merged);
+    await writeCloudProgress(merged, uid);
 }
 
 function scheduleCloudSave() {
