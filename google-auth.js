@@ -9,7 +9,7 @@
    the import URLs at the top of firebase-leaderboard.js.
    ========================================================= */
 
-const FIREBASE_VERSION = "10.12.2";
+const FIREBASE_VERSION = "12.1.0";
 const CDN = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
 
 const { getApps, getApp } = await import(`${CDN}/firebase-app.js`);
