@@ -48,6 +48,14 @@ let realtimeDb = null;
 let auth = null;
 let currentUser = null;
 let readyPromise = null;
+
+// Let google-auth.js wait until this module has created Firebase Auth.
+let resolveFirebaseAuthReady;
+let rejectFirebaseAuthReady;
+window.firebaseAuthReady = new Promise((resolve, reject) => {
+    resolveFirebaseAuthReady = resolve;
+    rejectFirebaseAuthReady = reject;
+});
 let authReadyPromise = null;
 let cloudSaveTimer = null;
 let lastSavePromise = Promise.resolve();
@@ -77,7 +85,9 @@ function ensureAuthReady() {
 
 async function initFirebase() {
     if (!configured) {
-        throw new Error("Firebase Web App configuration is missing.");
+        const error = new Error("Firebase Web App configuration is missing.");
+        rejectFirebaseAuthReady(error);
+        throw error;
     }
 
     if (readyPromise) {
@@ -90,6 +100,7 @@ async function initFirebase() {
         const app = initializeApp(firebaseConfig);
 
         auth = getAuth(app);
+        resolveFirebaseAuthReady(auth);
         db = getFirestore(app);
 
         if (databaseConfigured) {
@@ -138,6 +149,8 @@ async function initFirebase() {
 
         return currentUser;
     })().catch(error => {
+        // Inform google-auth.js if Firebase failed before Auth was created.
+        rejectFirebaseAuthReady(error);
         readyPromise = null;
         throw error;
     });
