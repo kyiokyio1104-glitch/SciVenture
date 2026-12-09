@@ -1,32 +1,36 @@
 /* =========================================================
    SciVenture - Google sign-in (Firebase Authentication)
    ---------------------------------------------------------
-   Reuses the Firebase Auth instance created by
-   firebase-leaderboard.js. This file must load AFTER
+   Uses the Auth instance created by firebase-leaderboard.js
+   (exposed as window.firebaseAuthReady), so it shares the same
+   Firebase app, config and SDK version. Must load AFTER
    firebase-leaderboard.js (see index.html).
 
-   IMPORTANT: keep FIREBASE_VERSION identical to the version in
-   the import URLs at the top of firebase-leaderboard.js.
+   Progress sync after an account change is already handled by
+   firebase-leaderboard.js (it merges local + cloud progress).
    ========================================================= */
 
-const FIREBASE_VERSION = "12.1.0";
-const CDN = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
-
-const {
+import {
     GoogleAuthProvider,
     signInWithPopup,
     linkWithPopup,
     signInWithCredential,
     signOut,
     onAuthStateChanged
-} = await import(`${CDN}/firebase-auth.js`);
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" });
+
+let auth = null;   /* filled in once firebase-leaderboard.js is ready */
 
 function friendlyError(error) {
+
     const code = (error && error.code) || "";
 
     if (code === "auth/popup-closed-by-user" ||
         code === "auth/cancelled-popup-request") {
-        return ""; // The player closed the window; do not show an error.
+        return "";   /* player closed the window - say nothing */
     }
     if (code === "auth/popup-blocked") {
         return "Your browser blocked the sign-in window. Allow pop-ups and try again.";
@@ -42,71 +46,98 @@ function friendlyError(error) {
     }
 
     return "Couldn't sign in. Please try again.";
+
 }
 
-// Wait for firebase-leaderboard.js to create the shared Firebase Auth instance.
-let auth;
-try {
-    if (!window.firebaseAuthReady) {
-        throw new Error(
-            "Firebase Auth readiness promise is missing. Check that firebase-leaderboard.js loads first."
-        );
-    }
-    auth = await window.firebaseAuthReady;
-} catch (error) {
-    console.error("Google sign-in could not initialize:", error);
+function fail(message, original) {
+    const error = new Error(original?.message || message);
+    error.userMessage = message;
+    return error;
 }
 
-if (auth) {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
+window.signInWithGoogle = async function () {
 
-    window.signInWithGoogle = async function () {
+    /* Normally auth is already set, so the popup opens straight
+       from the click (keeps pop-up blockers happy). */
+    if (!auth) {
         try {
-            const current = auth.currentUser;
-
-            /* If the player is currently an anonymous Firebase user,
-               upgrade that account so their uid (and saved progress)
-               is kept. */
-            if (current && current.isAnonymous) {
-                try {
-                    await linkWithPopup(current, provider);
-                    return;
-                } catch (error) {
-                    if (error.code === "auth/credential-already-in-use") {
-                        /* This Google account already exists - sign
-                           into it instead. */
-                        const credential =
-                            GoogleAuthProvider.credentialFromError(error);
-                        if (credential) {
-                            await signInWithCredential(auth, credential);
-                            return;
-                        }
-                    }
-                    throw error;
-                }
-            }
-
-            await signInWithPopup(auth, provider);
+            auth = await Promise.race([
+                window.firebaseAuthReady,
+                new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error("timeout")), 8000))
+            ]);
         } catch (error) {
-            console.warn("Google sign-in failed:", error);
-
-            const wrapped = new Error(error.message);
-            wrapped.userMessage = friendlyError(error);
-            throw wrapped;
+            throw fail("Sign-in isn't ready yet. Check your connection and try again.", error);
         }
-    };
+    }
 
-    window.signOutOfGoogle = function () {
-        return signOut(auth);
-    };
+    try {
 
-    onAuthStateChanged(auth, (user) => {
-        // Anonymous users count as "not signed in" for the menu.
-        const shown = user && !user.isAnonymous ? user : null;
+        const current = auth.currentUser;
 
-        if (typeof window.renderGoogleAuth === "function") {
-            window.renderGoogleAuth(shown);
+        /* Upgrade the anonymous account so uid + progress are kept. */
+        if (current && current.isAnonymous) {
+            try {
+                await linkWithPopup(current, provider);
+                notifyUi(auth.currentUser);
+                return;
+            } catch (error) {
+                if (error.code === "auth/credential-already-in-use") {
+                    /* That Google account already exists - sign into it. */
+                    const credential =
+                        GoogleAuthProvider.credentialFromError(error);
+                    if (credential) {
+                        await signInWithCredential(auth, credential);
+                        return;
+                    }
+                }
+                throw error;
+            }
         }
-    });
+
+        await signInWithPopup(auth, provider);
+
+    } catch (error) {
+
+        console.warn("Google sign-in failed:", error);
+        throw fail(friendlyError(error), error);
+
+    }
+
+};
+
+window.signOutOfGoogle = async function () {
+
+    if (!auth) return;
+
+    await signOut(auth);
+
+    /* firebase-leaderboard.js only signs in anonymously on page
+       load, so reload to get a fresh anonymous session. */
+    window.location.reload();
+
+};
+
+function notifyUi(user) {
+
+    /* Anonymous users count as "not signed in" on the menu. */
+    const shown = user && !user.isAnonymous ? user : null;
+
+    if (typeof window.renderGoogleAuth === "function") {
+        window.renderGoogleAuth(shown);
+    }
+
 }
+
+/* Hook up the menu once Firebase Auth exists. */
+Promise.resolve(window.firebaseAuthReady)
+    .then(readyAuth => {
+
+        auth = readyAuth;
+
+        onAuthStateChanged(auth, notifyUi);
+
+    })
+    .catch(error => {
+        console.warn("google-auth.js: Firebase Auth not available:", error);
+    });
