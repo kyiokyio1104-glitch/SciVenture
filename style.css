@@ -4196,3 +4196,137 @@ textarea.cm-input {
     }
 
 }
+
+
+/* =========================================================
+   25. GOOGLE SIGN-IN (sits above the player name on the menu)
+   ========================================================= */
+
+#menuScreen .menu-auth {
+    margin-bottom: 12px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+#menuScreen .google-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 9px 18px;
+
+    border: 1px solid #dadce0;
+    border-radius: 12px;
+
+    background: #ffffff;
+    color: #3c4043;
+
+    font-size: 15px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#menuScreen .google-btn:hover {
+    transform: scale(1.04);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+#menuScreen .google-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
+
+#menuScreen .google-g {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+#menuScreen .google-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    max-width: 100%;
+    padding: 5px 10px;
+
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 12px;
+
+    background: rgba(0, 0, 0, 0.35);
+    color: #d8ffd8;
+
+    font-size: 13px;
+}
+
+#menuScreen .google-user[hidden],
+#menuScreen .google-btn[hidden] {
+    display: none;
+}
+
+#menuScreen .google-user-photo {
+    width: 24px;
+    height: 24px;
+
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+#menuScreen .google-user-label {
+    overflow: hidden;
+
+    max-width: 190px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#menuScreen .google-signout-btn {
+    padding: 3px 10px;
+
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 8px;
+
+    background: rgba(0, 0, 0, 0.35);
+    color: white;
+
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#menuScreen .google-signout-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+#menuScreen .google-auth-msg {
+    margin: 0;
+    min-height: 0;
+
+    font-size: 12px;
+    color: #ffb4b4;
+}
+
+#menuScreen .google-auth-msg:empty {
+    display: none;
+}
+
+@media (max-height: 700px) {
+
+    #menuScreen .menu-auth {
+        margin-bottom: 8px;
+    }
+
+    #menuScreen .google-btn {
+        padding: 6px 14px;
+        font-size: 13px;
+    }
+
+}
